@@ -154,7 +154,10 @@ for (const line of configDoc.split('\n')) {
 
 // ---- 2. Typecheck every TypeScript example in docs/ ----------------
 
-const docFiles = walk('docs', '.md');
+// Spec documents (docs/*-spec.md) contain declaration sketches and
+// partial wiring examples, not runnable user-facing examples, so they
+// are excluded from the snippet typecheck below.
+const docFiles = walk('docs', '.md').filter((file) => !file.endsWith('-spec.md'));
 // A fence the extractor below does not recognise (```typescript,
 // ```ts with trailing spaces, ...) would silently escape the
 // typecheck, so only the exact fence spellings in use are allowed.

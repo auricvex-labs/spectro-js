@@ -198,27 +198,27 @@ SvelteKit:
 Each item below is a deliberate exclusion, not an oversight. Adding any of
 them requires a new decision, not a drive-by pull request.
 
-| Excluded | Why |
-|---|---|
-| Session replay | Different product; privacy and bundle cost. |
-| Source-map upload / symbolication | Needs build integration and a symbol server story. Release tagging is in v1 so this can be added without changing the data. |
-| Offline persistence (localStorage/IndexedDB queue) | Privacy, staleness, and quota complexity. In-memory bounded queue only. |
-| Long-task instrumentation | No upstream replacement planned; low signal-to-noise for v1. |
-| XHR instrumentation | Fetch only in v1. XHR is a later, additive instrumentation. |
-| Profiling | Out of family scope for v1 in every language. |
-| Prometheus endpoint | OTLP-only, matching the rest of the family. |
-| Auto-instrumentation by default | DECIDED. No library patching unless a future opt-in subpath is designed. Fetch instrumentation in the browser is the single exception (§7.2) because trace propagation is core to the product, and it is spectro's own or the Browser SIG's, never a bundle. |
-| Config file (`spectro.config.ts` loader) | JS already has config modules and env vars; a loader is build complexity buying nothing. |
-| Vite plugin | Explicit wiring in v1. A plugin is justified only if source-map upload lands. |
-| Verified edge / Bun / Deno / Cloudflare Workers support | Core and relay use fetch-standard APIs so these are future entry points, but v1 tests Node and browsers only (§14). |
-| Console capture by default | Opt-in only (§7.4). Capturing `console.*` by default is how secrets reach telemetry. |
-| Resource-timing and element-timing events by default | Volume and URL leakage; opt-in flags exist (§5). |
-| Browser metrics signal | Web vitals travel as log-record events (§7.2). No browser meter provider is claimed. |
-| gRPC OTLP | Browsers cannot send it; OTLP/HTTP only keeps one transport story. |
-| Protobuf at the relay | The relay must validate, redact, and stamp identity, which requires decoding. v1 relays OTLP/JSON only and rejects `application/x-protobuf` with `415` — no pass-through, no unsafe opt-in (D23). Browser clients always send JSON (§7.6). |
-| Generic token/DPoP providers in browser config | Deferred to v0.2 for simplicity (D27). v1 browser transport is the same-origin relay (recommended) or a direct endpoint that needs no client credential (same-origin proxy or collector with its own ingress controls). |
-| Cross-origin relay / relay CORS | Relay is same-origin only in v1 (D28). Cross-origin browser telemetry uses direct-endpoint mode and the collector's own CORS configuration, which is out of relay scope (§8.6). |
-| Element-ID allowlisting for user actions | Removed from v1. Element IDs are never recorded; `data-spectro-action` labels are the explicit, greppable mechanism (§7.4). |
+| Excluded                                                | Why                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Session replay                                          | Different product; privacy and bundle cost.                                                                                                                                                                                                                  |
+| Source-map upload / symbolication                       | Needs build integration and a symbol server story. Release tagging is in v1 so this can be added without changing the data.                                                                                                                                  |
+| Offline persistence (localStorage/IndexedDB queue)      | Privacy, staleness, and quota complexity. In-memory bounded queue only.                                                                                                                                                                                      |
+| Long-task instrumentation                               | No upstream replacement planned; low signal-to-noise for v1.                                                                                                                                                                                                 |
+| XHR instrumentation                                     | Fetch only in v1. XHR is a later, additive instrumentation.                                                                                                                                                                                                  |
+| Profiling                                               | Out of family scope for v1 in every language.                                                                                                                                                                                                                |
+| Prometheus endpoint                                     | OTLP-only, matching the rest of the family.                                                                                                                                                                                                                  |
+| Auto-instrumentation by default                         | DECIDED. No library patching unless a future opt-in subpath is designed. Fetch instrumentation in the browser is the single exception (§7.2) because trace propagation is core to the product, and it is spectro's own or the Browser SIG's, never a bundle. |
+| Config file (`spectro.config.ts` loader)                | JS already has config modules and env vars; a loader is build complexity buying nothing.                                                                                                                                                                     |
+| Vite plugin                                             | Explicit wiring in v1. A plugin is justified only if source-map upload lands.                                                                                                                                                                                |
+| Verified edge / Bun / Deno / Cloudflare Workers support | Core and relay use fetch-standard APIs so these are future entry points, but v1 tests Node and browsers only (§14).                                                                                                                                          |
+| Console capture by default                              | Opt-in only (§7.4). Capturing `console.*` by default is how secrets reach telemetry.                                                                                                                                                                         |
+| Resource-timing and element-timing events by default    | Volume and URL leakage; opt-in flags exist (§5).                                                                                                                                                                                                             |
+| Browser metrics signal                                  | Web vitals travel as log-record events (§7.2). No browser meter provider is claimed.                                                                                                                                                                         |
+| gRPC OTLP                                               | Browsers cannot send it; OTLP/HTTP only keeps one transport story.                                                                                                                                                                                           |
+| Protobuf at the relay                                   | The relay must validate, redact, and stamp identity, which requires decoding. v1 relays OTLP/JSON only and rejects `application/x-protobuf` with `415` — no pass-through, no unsafe opt-in (D23). Browser clients always send JSON (§7.6).                   |
+| Generic token/DPoP providers in browser config          | Deferred to v0.2 for simplicity (D27). v1 browser transport is the same-origin relay (recommended) or a direct endpoint that needs no client credential (same-origin proxy or collector with its own ingress controls).                                      |
+| Cross-origin relay / relay CORS                         | Relay is same-origin only in v1 (D28). Cross-origin browser telemetry uses direct-endpoint mode and the collector's own CORS configuration, which is out of relay scope (§8.6).                                                                              |
+| Element-ID allowlisting for user actions                | Removed from v1. Element IDs are never recorded; `data-spectro-action` labels are the explicit, greppable mechanism (§7.4).                                                                                                                                  |
 
 ---
 
@@ -232,15 +232,15 @@ version is simpler than a package family. Split into multiple packages only
 on a real trigger (e.g. measured install-size complaints from browser-only
 consumers), never speculatively.
 
-| Subpath | Contents | May import |
-|---|---|---|
-| `@auricvex/spectro` | Shared core: config types, attribute types, redaction, sampling rules, logger interface, diagnostics types, plus runtime-agnostic `traced()` and `logger` dispatching to the active instance (§4.9). No runtime side effects, no Node or DOM APIs. | Nothing runtime-specific. |
-| `@auricvex/spectro/node` | Server `init()`, guard, logger, `traced()`, diagnostics. | Node APIs, OTel SDK 3.x server packages. |
-| `@auricvex/spectro/browser` | Browser `init()`, guard, logger, `traced()`, `captureException()`, `setUser()`, `setEnabled()`. | DOM APIs, browser-safe OTel packages. |
-| `@auricvex/spectro/sveltekit` | Server `handle`, `handleError`. All options come from `init({ sveltekit: {...} })` (§10.3); there is no separate handle factory in v1. | `/node`, `@sveltejs/kit` types. |
-| `@auricvex/spectro/sveltekit/client` | Client `init()` re-export with SvelteKit defaults, client `handleError`, navigation helper. | `/browser`, `@sveltejs/kit` types. |
-| `@auricvex/spectro/relay` | `createRelayHandler()` — runtime-agnostic `Request → Response`. | Fetch-standard APIs only. No Node, no DOM. |
-| `@auricvex/spectro/testing` | In-memory harness: captured spans/logs/metrics/events, assertion helpers, instance reset for tests. | Core + Node/browser test doubles. |
+| Subpath                              | Contents                                                                                                                                                                                                                                           | May import                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `@auricvex/spectro`                  | Shared core: config types, attribute types, redaction, sampling rules, logger interface, diagnostics types, plus runtime-agnostic `traced()` and `logger` dispatching to the active instance (§4.9). No runtime side effects, no Node or DOM APIs. | Nothing runtime-specific.                  |
+| `@auricvex/spectro/node`             | Server `init()`, guard, logger, `traced()`, diagnostics.                                                                                                                                                                                           | Node APIs, OTel SDK 3.x server packages.   |
+| `@auricvex/spectro/browser`          | Browser `init()`, guard, logger, `traced()`, `captureException()`, `setUser()`, `setEnabled()`.                                                                                                                                                    | DOM APIs, browser-safe OTel packages.      |
+| `@auricvex/spectro/sveltekit`        | Server `handle`, `handleError`. All options come from `init({ sveltekit: {...} })` (§10.3); there is no separate handle factory in v1.                                                                                                             | `/node`, `@sveltejs/kit` types.            |
+| `@auricvex/spectro/sveltekit/client` | Client `init()` re-export with SvelteKit defaults, client `handleError`, navigation helper.                                                                                                                                                        | `/browser`, `@sveltejs/kit` types.         |
+| `@auricvex/spectro/relay`            | `createRelayHandler()` — runtime-agnostic `Request → Response`.                                                                                                                                                                                    | Fetch-standard APIs only. No Node, no DOM. |
+| `@auricvex/spectro/testing`          | In-memory harness: captured spans/logs/metrics/events, assertion helpers, instance reset for tests.                                                                                                                                                | Core + Node/browser test doubles.          |
 
 Rules:
 
@@ -550,26 +550,26 @@ export interface Diagnostics {
   spansForceKept: number;
   spansDroppedQueueFull: number;
   logRecordsEmitted: number;
-  logRecordsSampledOut: number;   // logs/events dropped by sampling (D42)
+  logRecordsSampledOut: number; // logs/events dropped by sampling (D42)
   logRecordsDroppedQueueFull: number;
-  eventsEmitted: number;          // browser events (log records)
+  eventsEmitted: number; // browser events (log records)
   errorsCaptured: number;
   errorsDeduped: number;
   errorsRateCapped: number;
   exportAttempts: number;
   exportFailures: number;
-  exportDropped: number;          // batches dropped after failure policy only (D42)
+  exportDropped: number; // batches dropped after failure policy only (D42)
   redactionErrors: number;
-  redactionsApplied: number;      // values replaced/stripped by redaction
-  attributesTruncated: number;    // attributes dropped by count caps
-  valuesTruncated: number;        // values truncated by size/depth caps
-  shutdownDropped: number;        // queued records lost to shutdown timeout
-  consentDropped: number;         // dropped while consent/enabled off
-  beaconFlushes: number;          // browser only, 0 on server
-  beaconFailures: number;         // browser only, 0 on server
-  relayRequests: number;          // relay handler only
-  relayRejected: number;          // relay handler only
-  relayRateLimited: number;       // relay handler only
+  redactionsApplied: number; // values replaced/stripped by redaction
+  attributesTruncated: number; // attributes dropped by count caps
+  valuesTruncated: number; // values truncated by size/depth caps
+  shutdownDropped: number; // queued records lost to shutdown timeout
+  consentDropped: number; // dropped while consent/enabled off
+  beaconFlushes: number; // browser only, 0 on server
+  beaconFailures: number; // browser only, 0 on server
+  relayRequests: number; // relay handler only
+  relayRejected: number; // relay handler only
+  relayRateLimited: number; // relay handler only
   relayUpstreamRejectedRecords: number; // partial-success rejections (§8.5)
   /** Sanitized: error name + HTTP status only. Never a message, URL,
       header, or upstream body. */
@@ -721,28 +721,28 @@ Validation behaviour:
 
 ### 5.2 Server options
 
-| Option | Type | Default | Env equivalent |
-|---|---|---|---|
-| `serviceName` | `string` | from env | `OTEL_SERVICE_NAME` (either source satisfies the requirement; config wins) |
-| `environment` | `string` | `NODE_ENV` if set | — |
-| `release` | `string` | `undefined` | — (maps to `service.version` + `spectro.release`) |
-| `endpoint` | `string` (base URL) | `undefined` → console-only (§6.7) | `OTEL_EXPORTER_OTLP_ENDPOINT` |
-| *(no config field)* | — | — | `OTEL_EXPORTER_OTLP_HEADERS` (W3C baggage-style `k=v,k2=v2`, percent-decoded; env only, §5.4) |
-| `sampling.ratio` | `number` 0..1 | `1.0` | `OTEL_TRACES_SAMPLER_ARG` when sampler is ratio-based (see §6.5) |
-| `sampling.forceKeep` | `SamplingRule[]` | `[]` | — |
-| `redactor` | `Redactor` | built-ins only | — |
-| `redactEmail` | `boolean` | `true` | — |
-| `logLevel` | `LogLevel` | `'info'` | — |
-| `consoleLogs` | `boolean` | `true` | — |
-| `runtimeMetrics` | `boolean` | `true` | — |
-| `shutdownSignals` | `boolean` | `true` | — |
-| `enabled` | `boolean` | `true` | — (§6.9; `OTEL_SDK_DISABLED` is stronger) |
-| `resourceAttributes` | `Attributes` | `{}` | `OTEL_RESOURCE_ATTRIBUTES` (merged, config wins; allowlist-filtered §6.6) |
-| `sveltekit.relayPath` | `string` | `'/__spectro'` | — |
-| `sveltekit.relayAuth` | function (§8.4) | `undefined` → relay fail-closed | — |
-| `sveltekit.allowAnonymousRelay` | `boolean` | `false` | — |
-| `sveltekit.nativeTracing` | `boolean` | `true` (§10.3) | — |
-| `sveltekit.relayLimits` | `RelayLimits` (§8.5) | spec defaults | — |
+| Option                          | Type                 | Default                           | Env equivalent                                                                                |
+| ------------------------------- | -------------------- | --------------------------------- | --------------------------------------------------------------------------------------------- |
+| `serviceName`                   | `string`             | from env                          | `OTEL_SERVICE_NAME` (either source satisfies the requirement; config wins)                    |
+| `environment`                   | `string`             | `NODE_ENV` if set                 | —                                                                                             |
+| `release`                       | `string`             | `undefined`                       | — (maps to `service.version` + `spectro.release`)                                             |
+| `endpoint`                      | `string` (base URL)  | `undefined` → console-only (§6.7) | `OTEL_EXPORTER_OTLP_ENDPOINT`                                                                 |
+| _(no config field)_             | —                    | —                                 | `OTEL_EXPORTER_OTLP_HEADERS` (W3C baggage-style `k=v,k2=v2`, percent-decoded; env only, §5.4) |
+| `sampling.ratio`                | `number` 0..1        | `1.0`                             | `OTEL_TRACES_SAMPLER_ARG` when sampler is ratio-based (see §6.5)                              |
+| `sampling.forceKeep`            | `SamplingRule[]`     | `[]`                              | —                                                                                             |
+| `redactor`                      | `Redactor`           | built-ins only                    | —                                                                                             |
+| `redactEmail`                   | `boolean`            | `true`                            | —                                                                                             |
+| `logLevel`                      | `LogLevel`           | `'info'`                          | —                                                                                             |
+| `consoleLogs`                   | `boolean`            | `true`                            | —                                                                                             |
+| `runtimeMetrics`                | `boolean`            | `true`                            | —                                                                                             |
+| `shutdownSignals`               | `boolean`            | `true`                            | —                                                                                             |
+| `enabled`                       | `boolean`            | `true`                            | — (§6.9; `OTEL_SDK_DISABLED` is stronger)                                                     |
+| `resourceAttributes`            | `Attributes`         | `{}`                              | `OTEL_RESOURCE_ATTRIBUTES` (merged, config wins; allowlist-filtered §6.6)                     |
+| `sveltekit.relayPath`           | `string`             | `'/__spectro'`                    | —                                                                                             |
+| `sveltekit.relayAuth`           | function (§8.4)      | `undefined` → relay fail-closed   | —                                                                                             |
+| `sveltekit.allowAnonymousRelay` | `boolean`            | `false`                           | —                                                                                             |
+| `sveltekit.nativeTracing`       | `boolean`            | `true` (§10.3)                    | —                                                                                             |
+| `sveltekit.relayLimits`         | `RelayLimits` (§8.5) | spec defaults                     | —                                                                                             |
 
 There are **no `SPECTRO_*` environment variables** in v1. Standard
 `OTEL_*` variables cover the operational knobs; inventing a parallel
@@ -782,24 +782,24 @@ state via `guard.enabled === false` with drops counted as
 
 ### 5.3 Browser options
 
-| Option | Type | Default |
-|---|---|---|
-| `serviceName` | `string` | — required |
-| `environment` / `release` | `string` | `undefined` / `undefined` |
-| `relayPath` | `string` | `'/__spectro'` |
-| `endpoint` | `string` (absolute URL) | `undefined` (relay mode; §8.6) |
-| `sampling.ratio` | `number` 0..1 | `1.0` (session-based, §7.3) |
-| `redactor` | `Redactor` | built-ins only |
-| `redactEmail` | `boolean` | `true` |
-| `enabled` | `boolean \| (() => boolean)` | `true` (consent gate, §7.4; function evaluated once at init) |
-| `userActions` | `boolean` | `true` |
-| `webVitals` | `boolean` | `true` |
-| `navigation` | `boolean` | `true` |
-| `fetchSpans` | `boolean` | `true` |
-| `consoleCapture` | `boolean` | `false` |
-| `resourceTiming` | `boolean` | `false` |
-| `propagateTraceHeaderCorsUrls` | `(string \| RegExp)[]` | `[]` (same-origin always) |
-| `logLevel` | `LogLevel` | `'info'` |
+| Option                         | Type                         | Default                                                      |
+| ------------------------------ | ---------------------------- | ------------------------------------------------------------ |
+| `serviceName`                  | `string`                     | — required                                                   |
+| `environment` / `release`      | `string`                     | `undefined` / `undefined`                                    |
+| `relayPath`                    | `string`                     | `'/__spectro'`                                               |
+| `endpoint`                     | `string` (absolute URL)      | `undefined` (relay mode; §8.6)                               |
+| `sampling.ratio`               | `number` 0..1                | `1.0` (session-based, §7.3)                                  |
+| `redactor`                     | `Redactor`                   | built-ins only                                               |
+| `redactEmail`                  | `boolean`                    | `true`                                                       |
+| `enabled`                      | `boolean \| (() => boolean)` | `true` (consent gate, §7.4; function evaluated once at init) |
+| `userActions`                  | `boolean`                    | `true`                                                       |
+| `webVitals`                    | `boolean`                    | `true`                                                       |
+| `navigation`                   | `boolean`                    | `true`                                                       |
+| `fetchSpans`                   | `boolean`                    | `true`                                                       |
+| `consoleCapture`               | `boolean`                    | `false`                                                      |
+| `resourceTiming`               | `boolean`                    | `false`                                                      |
+| `propagateTraceHeaderCorsUrls` | `(string \| RegExp)[]`       | `[]` (same-origin always)                                    |
+| `logLevel`                     | `LogLevel`                   | `'info'`                                                     |
 
 ### 5.4 Secrets rule
 
@@ -895,21 +895,21 @@ available to generic servers via a minimal helper exported from `/node`:
 
 ```ts
 export interface HttpServerRequestRecord {
-  method: string;              // normalized (§6.4 rules)
-  route: string;               // route PATTERN, never a concrete path
+  method: string; // normalized (§6.4 rules)
+  route: string; // route PATTERN, never a concrete path
   statusCode: number;
   durationSeconds: number;
-  errorType?: string;          // normalized (§6.4 rules)
+  errorType?: string; // normalized (§6.4 rules)
 }
 export function recordHttpServerRequest(r: HttpServerRequestRecord): void;
 /** Increments active_requests; returns an idempotent completion callback. */
 export function httpServerRequestStarted(method: string): () => void;
 ```
 
-| Instrument | Type | Unit | Attributes |
-|---|---|---|---|
-| `http.server.request.duration` | histogram | `s` | `http.request.method`, `http.route`, `http.response.status_code`, `error.type` (on 5xx) |
-| `http.server.active_requests` | up-down counter | `{request}` | `http.request.method` |
+| Instrument                     | Type            | Unit        | Attributes                                                                              |
+| ------------------------------ | --------------- | ----------- | --------------------------------------------------------------------------------------- |
+| `http.server.request.duration` | histogram       | `s`         | `http.request.method`, `http.route`, `http.response.status_code`, `error.type` (on 5xx) |
+| `http.server.active_requests`  | up-down counter | `{request}` | `http.request.method`                                                                   |
 
 `http.route` is always the route pattern (e.g. `/users/[id]`), never a
 concrete path. Unmatched routes use `http.route = "unmatched"`. This is a
@@ -939,12 +939,12 @@ the SvelteKit layer alike):
 Node runtime metrics (when `runtimeMetrics` is true), sampled every 30 s
 with unref'd timers so they never keep a process alive:
 
-| Instrument | Type | Unit | Aggregation |
-|---|---|---|---|
-| `spectro.node.event_loop.delay.p95` | gauge | `ms` | `perf_hooks.monitorEventLoopDelay` histogram, p95 read then reset each 30 s sample |
-| `spectro.node.heap.used` | gauge | `By` | `process.memoryUsage().heapUsed` at sample time |
-| `spectro.node.heap.total` | gauge | `By` | `process.memoryUsage().heapTotal` at sample time |
-| `spectro.node.gc.duration` | histogram | `ms` | One recording per GC entry via `PerformanceObserver`; `gc.type` normalized to `major` / `minor` / `incremental` / `other` |
+| Instrument                          | Type      | Unit | Aggregation                                                                                                               |
+| ----------------------------------- | --------- | ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| `spectro.node.event_loop.delay.p95` | gauge     | `ms` | `perf_hooks.monitorEventLoopDelay` histogram, p95 read then reset each 30 s sample                                        |
+| `spectro.node.heap.used`            | gauge     | `By` | `process.memoryUsage().heapUsed` at sample time                                                                           |
+| `spectro.node.heap.total`           | gauge     | `By` | `process.memoryUsage().heapTotal` at sample time                                                                          |
+| `spectro.node.gc.duration`          | histogram | `ms` | One recording per GC entry via `PerformanceObserver`; `gc.type` normalized to `major` / `minor` / `incremental` / `other` |
 
 That is the whole runtime set in v1 (event-loop lag, heap, GC).
 `active_handles`-style gauges are excluded: they depend on unstable
@@ -977,7 +977,7 @@ children of an unsampled parent are not, and force-keep does **not**
 override a sampled=false remote parent in any mode, including
 `always_on` and `traceidratio` (respecting the upstream decision
 keeps traces coherent instead of creating orphans; non-parent-based
-modes ignore a *local* parent only). Force-keep applies to root spans
+modes ignore a _local_ parent only). Force-keep applies to root spans
 and to children of sampled parents. `parentbased_always_off` follows a
 sampled parent and drops roots and children of unsampled parents;
 force-keep overrides neither it nor `always_off`.
@@ -1192,17 +1192,17 @@ and transport layers regardless.
 
 ### 7.2 Signals and defaults
 
-| Signal | Kind | Default | Contents |
-|---|---|---|---|
-| Page load / navigation | event `spectro.browser.navigation` | on | route pattern or normalized path (§7.4), navigation type (initial, spa, back-forward, reload), duration to interactive where available, linked server trace context (§10.5) |
-| Core Web Vitals | event `spectro.browser.web_vital` | on | metric name (LCP, INP, CLS, FCP, TTFB), value, rating (good / needs-improvement / poor per published thresholds), navigation ID, route |
-| Errors | event `spectro.browser.error` | on | error name, redacted message, stack (truncated 8192 chars), fingerprint, occurrence count, route, release |
-| User actions | event `spectro.browser.user_action` | on | action type (click, submit), element tag, role, input type, explicit `data-spectro-action` label if present, route. Never text, never values (§7.4) |
-| Fetch | span | on | method, normalized URL (origin + path, no query), status, duration; `traceparent` propagation (§7.5) |
-| Manual spans | span via `traced()` | — | application-defined |
-| Logger | log records | on | as §6.3, correlated by session/navigation IDs |
-| Console capture | log records | **off** | opt-in; `console.warn`/`console.error` only, redacted |
-| Resource timing | event | **off** | opt-in; aggregated counts/durations by resource type, no per-resource URLs by default |
+| Signal                 | Kind                                | Default | Contents                                                                                                                                                                    |
+| ---------------------- | ----------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page load / navigation | event `spectro.browser.navigation`  | on      | route pattern or normalized path (§7.4), navigation type (initial, spa, back-forward, reload), duration to interactive where available, linked server trace context (§10.5) |
+| Core Web Vitals        | event `spectro.browser.web_vital`   | on      | metric name (LCP, INP, CLS, FCP, TTFB), value, rating (good / needs-improvement / poor per published thresholds), navigation ID, route                                      |
+| Errors                 | event `spectro.browser.error`       | on      | error name, redacted message, stack (truncated 8192 chars), fingerprint, occurrence count, route, release                                                                   |
+| User actions           | event `spectro.browser.user_action` | on      | action type (click, submit), element tag, role, input type, explicit `data-spectro-action` label if present, route. Never text, never values (§7.4)                         |
+| Fetch                  | span                                | on      | method, normalized URL (origin + path, no query), status, duration; `traceparent` propagation (§7.5)                                                                        |
+| Manual spans           | span via `traced()`                 | —       | application-defined                                                                                                                                                         |
+| Logger                 | log records                         | on      | as §6.3, correlated by session/navigation IDs                                                                                                                               |
+| Console capture        | log records                         | **off** | opt-in; `console.warn`/`console.error` only, redacted                                                                                                                       |
+| Resource timing        | event                               | **off** | opt-in; aggregated counts/durations by resource type, no per-resource URLs by default                                                                                       |
 
 Event attribute naming uses OTel semantic conventions where they exist
 (`url.path`, `http.request.method`, `http.response.status_code`,
@@ -1452,14 +1452,14 @@ returns `404`.
 ```ts
 // @auricvex/spectro/relay
 export interface RelayLimits {
-  maxWireBytes?: number;          // default 262144 (256 KiB), pre-decompression
-  maxDecompressedBytes?: number;  // default 1048576 (1 MiB)
-  maxRecordsPerRequest?: number;  // default 1000 spans or log records
+  maxWireBytes?: number; // default 262144 (256 KiB), pre-decompression
+  maxDecompressedBytes?: number; // default 1048576 (1 MiB)
+  maxRecordsPerRequest?: number; // default 1000 spans or log records
   preAuthPerIpPerMinute?: number; // default 120
-  perSubjectPerMinute?: number;   // default 60
-  perIpPerMinute?: number;        // default 300 (post-auth stage)
-  authTimeoutMs?: number;         // default 2000
-  upstreamTimeoutMs?: number;     // default 10000
+  perSubjectPerMinute?: number; // default 60
+  perIpPerMinute?: number; // default 300 (post-auth stage)
+  authTimeoutMs?: number; // default 2000
+  upstreamTimeoutMs?: number; // default 10000
 }
 
 export interface RelayOptions {
@@ -1475,7 +1475,7 @@ export interface RelayOptions {
   /** Auth callback (§8.4). Required unless allowAnonymous is true.
       If both are set, auth wins and anonymous is ignored (warned). */
   auth?: (request: Request) => Promise<boolean | { subjectId?: string }>;
-  allowAnonymous?: boolean;          // default false — fail closed
+  allowAnonymous?: boolean; // default false — fail closed
   /** Exact trusted origin, e.g. 'https://example.com'. Required for
       the standalone handler; the SvelteKit integration supplies
       event.url.origin (§8.4). Same-origin only in v1 (D28). */
@@ -1488,7 +1488,7 @@ export interface RelayOptions {
 
 export interface RelayHandler {
   (request: Request): Promise<Response>;
-  diagnostics(): Diagnostics;   // relay counters (§4.6)
+  diagnostics(): Diagnostics; // relay counters (§4.6)
 }
 
 export function createRelayHandler(options: RelayOptions): RelayHandler;
@@ -1595,18 +1595,18 @@ client sent that is not explicitly allowed does not reach upstream.
 **Schema validation** (OTLP/JSON traces/logs shape) with hard caps;
 violations → `400` unless noted:
 
-| Dimension | Cap |
-|---|---|
-| JSON nesting depth | 32 |
-| ResourceSpans / ResourceLogs entries | 16 |
-| Scope entries per resource | 64 |
-| Spans / log records total | `maxRecordsPerRequest` (default 1000) → `413` |
-| Attributes per span/log/event/link | 128 |
-| Attribute key length | 256 chars |
-| Name length (span/event/severity/event-name) | 8192 chars (truncated, counted) (D44) |
-| Attribute string / log body / status message length | 4096 chars (truncated, counted) (D44) |
-| Events per span / links per span | 128 / 128 |
-| Total attributes per request | 20000 |
+| Dimension                                           | Cap                                           |
+| --------------------------------------------------- | --------------------------------------------- |
+| JSON nesting depth                                  | 32                                            |
+| ResourceSpans / ResourceLogs entries                | 16                                            |
+| Scope entries per resource                          | 64                                            |
+| Spans / log records total                           | `maxRecordsPerRequest` (default 1000) → `413` |
+| Attributes per span/log/event/link                  | 128                                           |
+| Attribute key length                                | 256 chars                                     |
+| Name length (span/event/severity/event-name)        | 8192 chars (truncated, counted) (D44)         |
+| Attribute string / log body / status message length | 4096 chars (truncated, counted) (D44)         |
+| Events per span / links per span                    | 128 / 128                                     |
+| Total attributes per request                        | 20000                                         |
 
 String caps are split by kind (D44): names (span, span-event,
 severity text, event name) cap at 8192 chars; attribute string
@@ -1652,43 +1652,43 @@ from server env/config and `content-type: application/json`. Client
 
 **Caps rationale:**
 
-| Cap | Default | Why |
-|---|---|---|
-| Final-flush beacon budget (client) | 56 KiB combined | Under the ~64 KB beacon ceiling with headroom (§7.6) |
-| Normal batch (client) | 48 KB / 50 records | Flush early, keep relay requests small |
-| Wire cap (relay) | 256 KiB | ~4× the largest legitimate beacon; stops upload abuse pre-parse |
-| Decompressed cap (relay) | 1 MiB | Family relay contract; zip-bomb bound |
-| Records per request (relay) | 1000 | Bounds canonicalization CPU per request |
+| Cap                                | Default            | Why                                                             |
+| ---------------------------------- | ------------------ | --------------------------------------------------------------- |
+| Final-flush beacon budget (client) | 56 KiB combined    | Under the ~64 KB beacon ceiling with headroom (§7.6)            |
+| Normal batch (client)              | 48 KB / 50 records | Flush early, keep relay requests small                          |
+| Wire cap (relay)                   | 256 KiB            | ~4× the largest legitimate beacon; stops upload abuse pre-parse |
+| Decompressed cap (relay)           | 1 MiB              | Family relay contract; zip-bomb bound                           |
+| Records per request (relay)        | 1000               | Bounds canonicalization CPU per request                         |
 
 **Decision table** — every terminal outcome, its status, and the counter
 it increments (exactly one of `relayRejected`/`relayRateLimited` per
 rejected request; `relayRequests` increments for every request reaching
 stage 1):
 
-| Condition | Status | Counter |
-|---|---|---|
-| Non-POST method | 405 | relayRejected |
-| Unknown signal path (incl. metrics) | 404 | relayRejected |
-| Pre-auth per-IP limit | 429 + Retry-After | relayRateLimited |
-| Missing/mismatched Origin | 403 | relayRejected |
-| Non-JSON content type (incl. protobuf) | 415 | relayRejected |
-| Unsupported content encoding | 415 | relayRejected |
-| Missing `x-spectro-client` (fetch flush) | 400 | relayRejected |
-| No auth configured and not anonymous | 403 | relayRejected |
-| Auth returns false | 401 | relayRejected |
-| Auth timeout (2 s) | 503 | relayRejected |
-| Auth throws | 500 | relayRejected |
-| Post-auth rate limit | 429 + Retry-After | relayRateLimited |
-| Wire cap exceeded | 413 | relayRejected |
-| Decompressed cap exceeded | 413 | relayRejected |
-| Schema violation / duplicate attribute keys | 400 | relayRejected |
-| Record cap exceeded | 413 | relayRejected |
-| Upstream 2xx | 202 | — |
-| Upstream 2xx with partial success | 202 | relayUpstreamRejectedRecords += rejected count |
-| Upstream 429 | 429 + Retry-After passed through | relayRateLimited |
-| Upstream other 4xx | 502 | relayRejected |
-| Upstream 5xx / timeout / network error | 502 | relayRejected |
-| `OTEL_SDK_DISABLED` | 503 | relayRejected |
+| Condition                                   | Status                           | Counter                                        |
+| ------------------------------------------- | -------------------------------- | ---------------------------------------------- |
+| Non-POST method                             | 405                              | relayRejected                                  |
+| Unknown signal path (incl. metrics)         | 404                              | relayRejected                                  |
+| Pre-auth per-IP limit                       | 429 + Retry-After                | relayRateLimited                               |
+| Missing/mismatched Origin                   | 403                              | relayRejected                                  |
+| Non-JSON content type (incl. protobuf)      | 415                              | relayRejected                                  |
+| Unsupported content encoding                | 415                              | relayRejected                                  |
+| Missing `x-spectro-client` (fetch flush)    | 400                              | relayRejected                                  |
+| No auth configured and not anonymous        | 403                              | relayRejected                                  |
+| Auth returns false                          | 401                              | relayRejected                                  |
+| Auth timeout (2 s)                          | 503                              | relayRejected                                  |
+| Auth throws                                 | 500                              | relayRejected                                  |
+| Post-auth rate limit                        | 429 + Retry-After                | relayRateLimited                               |
+| Wire cap exceeded                           | 413                              | relayRejected                                  |
+| Decompressed cap exceeded                   | 413                              | relayRejected                                  |
+| Schema violation / duplicate attribute keys | 400                              | relayRejected                                  |
+| Record cap exceeded                         | 413                              | relayRejected                                  |
+| Upstream 2xx                                | 202                              | —                                              |
+| Upstream 2xx with partial success           | 202                              | relayUpstreamRejectedRecords += rejected count |
+| Upstream 429                                | 429 + Retry-After passed through | relayRateLimited                               |
+| Upstream other 4xx                          | 502                              | relayRejected                                  |
+| Upstream 5xx / timeout / network error      | 502                              | relayRejected                                  |
+| `OTEL_SDK_DISABLED`                         | 503                              | relayRejected                                  |
 
 **Partial success:** an upstream 2xx carrying OTLP `partialSuccess` with
 a rejected-record count still returns `202` to the client (the client
@@ -1904,7 +1904,7 @@ shape differs per major — Kit 3 `{ kind, error, event }`, Kit 2
 `{ error, event, status, message }` — spectro destructures tolerantly
 on both sides.
 
-```ts
+```text
 { message: 'Internal Error', errorId: '<trace-id>' }
 ```
 
@@ -1956,13 +1956,11 @@ Browser navigation detection works without app wiring (§7.2), using
 normalized paths. For exact SvelteKit route patterns, an optional helper
 is called once in the root layout:
 
-```svelte
-<script>
-  import { beforeNavigate, afterNavigate } from '$app/navigation';
-  import { spectroNavigation } from '@auricvex/spectro/sveltekit/client';
+```ts
+import { beforeNavigate, afterNavigate } from '$app/navigation';
+import { spectroNavigation } from '@auricvex/spectro/sveltekit/client';
 
-  spectroNavigation(beforeNavigate, afterNavigate);
-</script>
+spectroNavigation(beforeNavigate, afterNavigate);
 ```
 
 The helper receives the navigation functions as arguments rather than
@@ -2079,14 +2077,14 @@ either way; only the implementation behind it differs.
 
 ### 12.1 Layers
 
-| Layer | Tooling | Covers |
-|---|---|---|
-| Unit | Vitest | Redaction (keys, values, recursion, caps, circular), sampling rules + ratio determinism, URL normalization, fingerprinting, config validation, diagnostics counters, relay auth/caps/rate-limit/stamping logic with fake `Request`s, batching/flush logic with fake timers. |
-| Integration (Node) | Vitest + fake OTLP upstream (local HTTP server capturing OTLP JSON/protobuf) | `init()` → spans/logs/metrics arrive decoded and redacted; no-endpoint mode sends nothing and prints the line; shutdown flush; signal handling re-raises; escape-hatch telemetry still redacted; duplicate init registers one provider. |
-| Integration (browser) | Vitest browser mode or Playwright component tests | Consent-off silence (zero network), session sampling determinism, dedupe/rate caps, fetch wrapper preserves semantics and propagation rules, beacon fallback paths with mocked `sendBeacon`. |
-| E2E sample app | Playwright (Chromium, Firefox, WebKit) + sample SvelteKit app in `examples/sveltekit` + fake upstream | Full path browser → relay → upstream for traces and logs; SSR trace link present; fetch span parents server span; redaction of a token placed in a URL and in a log attribute; consent-off sends nothing; pagehide flush delivers; user-action event contains no text/value; error dedupe under a render loop; RED metrics keyed by route pattern with concrete IDs absent. |
-| Package | `publint`, types checker, bundle fixture (§3.3) | Exports map correct, types resolve per subpath, browser bundle has no Node builtins and is within budget, root entry imports in Node and browser, published tarball contains exactly `dist` + README + LICENSE, clean-consumer install on Node 22.15.0 exactly (the floor) and on current LTS, TypeScript consumer compatibility at TS 5.0 and current TS. |
-| Node sample | `examples/node` smoke in CI | Generic Node init + `traced` + logger against fake upstream. |
+| Layer                 | Tooling                                                                                               | Covers                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit                  | Vitest                                                                                                | Redaction (keys, values, recursion, caps, circular), sampling rules + ratio determinism, URL normalization, fingerprinting, config validation, diagnostics counters, relay auth/caps/rate-limit/stamping logic with fake `Request`s, batching/flush logic with fake timers.                                                                                                 |
+| Integration (Node)    | Vitest + fake OTLP upstream (local HTTP server capturing OTLP JSON/protobuf)                          | `init()` → spans/logs/metrics arrive decoded and redacted; no-endpoint mode sends nothing and prints the line; shutdown flush; signal handling re-raises; escape-hatch telemetry still redacted; duplicate init registers one provider.                                                                                                                                     |
+| Integration (browser) | Vitest browser mode or Playwright component tests                                                     | Consent-off silence (zero network), session sampling determinism, dedupe/rate caps, fetch wrapper preserves semantics and propagation rules, beacon fallback paths with mocked `sendBeacon`.                                                                                                                                                                                |
+| E2E sample app        | Playwright (Chromium, Firefox, WebKit) + sample SvelteKit app in `examples/sveltekit` + fake upstream | Full path browser → relay → upstream for traces and logs; SSR trace link present; fetch span parents server span; redaction of a token placed in a URL and in a log attribute; consent-off sends nothing; pagehide flush delivers; user-action event contains no text/value; error dedupe under a render loop; RED metrics keyed by route pattern with concrete IDs absent. |
+| Package               | `publint`, types checker, bundle fixture (§3.3)                                                       | Exports map correct, types resolve per subpath, browser bundle has no Node builtins and is within budget, root entry imports in Node and browser, published tarball contains exactly `dist` + README + LICENSE, clean-consumer install on Node 22.15.0 exactly (the floor) and on current LTS, TypeScript consumer compatibility at TS 5.0 and current TS.                  |
+| Node sample           | `examples/node` smoke in CI                                                                           | Generic Node init + `traced` + logger against fake upstream.                                                                                                                                                                                                                                                                                                                |
 
 ### 12.2 Non-negotiable test cases
 
@@ -2146,26 +2144,26 @@ record (§15). Each is introduced in the phase that builds the feature
 
 ### 12.3 Traceability: promise → test → phase gate
 
-| Promise (spec) | Named test | Gate |
-|---|---|---|
-| No endpoint = console-only, said out loud (§6.7) | `node/no-endpoint-console-only` | Phase 1 |
-| Redaction before export, email default, tokenized keys (§6.6) | `core/redaction-matrix`, `node/redaction-export` | Phase 1 |
-| Sampling honesty + precedence (§6.5) | `node/sampling-rules`, `node/error-log-precedence` | Phase 1 |
-| Lifecycle: duplicate/differing init, shutdown, HMR (§4.8) | `node/lifecycle`, `browser/lifecycle-hmr` | Phase 1 / 2 |
-| Universal `traced()` both environments (§4.9) | `sveltekit/universal-traced` | Phase 3 |
-| Consent machine: install/remove, purge, no backfill (§7.4) | `browser/consent-toggle-purge` | Phase 2 |
-| Final-flush budget/priority/vitals ordering (§7.6) | `browser/final-flush-budget` | Phase 2 |
-| Fetch preservation + propagation rules (§7.5) | `browser/fetch-preservation` | Phase 2 |
-| bfcache / hash / iframe behaviour (§7.2) | `browser/navigation-lifecycle` | Phase 2 |
-| Relay JSON-only, canonicalization, allowlist (§8.5) | `relay/canonicalization-adversarial` | Phase 2 |
-| Relay staged limits, auth timeout, decision table (§8.4–8.5) | `relay/decision-table` | Phase 2 |
-| Origin/CSRF + IP-spoofing resistance (§8.4) | `relay/origin-csrf`, `relay/client-address` | Phase 2 |
-| Native spans not duplicated; base path; shadowing (§10.3) | `sveltekit/native-spans`, `sveltekit/base-path` | Phase 3 |
-| RED cardinality, streaming/abort semantics (§6.4) | `sveltekit/red-metrics-streaming` | Phase 3 |
-| Browser→relay→upstream, SSR link, pagehide flush (§10.5) | `e2e/full-path` (3 browsers) | Phase 3 |
-| Bundle budget, no Node builtins (§3.3) | `package/bundle-gate` | Phase 2, every PR |
-| Node 22.15.0 floor, tarball contents, TS compat (§14) | `package/clean-consumer` | Phase 4 |
-| README three-file setup verbatim (§10.2) | `e2e/readme-setup` | Phase 4 |
+| Promise (spec)                                                | Named test                                         | Gate              |
+| ------------------------------------------------------------- | -------------------------------------------------- | ----------------- |
+| No endpoint = console-only, said out loud (§6.7)              | `node/no-endpoint-console-only`                    | Phase 1           |
+| Redaction before export, email default, tokenized keys (§6.6) | `core/redaction-matrix`, `node/redaction-export`   | Phase 1           |
+| Sampling honesty + precedence (§6.5)                          | `node/sampling-rules`, `node/error-log-precedence` | Phase 1           |
+| Lifecycle: duplicate/differing init, shutdown, HMR (§4.8)     | `node/lifecycle`, `browser/lifecycle-hmr`          | Phase 1 / 2       |
+| Universal `traced()` both environments (§4.9)                 | `sveltekit/universal-traced`                       | Phase 3           |
+| Consent machine: install/remove, purge, no backfill (§7.4)    | `browser/consent-toggle-purge`                     | Phase 2           |
+| Final-flush budget/priority/vitals ordering (§7.6)            | `browser/final-flush-budget`                       | Phase 2           |
+| Fetch preservation + propagation rules (§7.5)                 | `browser/fetch-preservation`                       | Phase 2           |
+| bfcache / hash / iframe behaviour (§7.2)                      | `browser/navigation-lifecycle`                     | Phase 2           |
+| Relay JSON-only, canonicalization, allowlist (§8.5)           | `relay/canonicalization-adversarial`               | Phase 2           |
+| Relay staged limits, auth timeout, decision table (§8.4–8.5)  | `relay/decision-table`                             | Phase 2           |
+| Origin/CSRF + IP-spoofing resistance (§8.4)                   | `relay/origin-csrf`, `relay/client-address`        | Phase 2           |
+| Native spans not duplicated; base path; shadowing (§10.3)     | `sveltekit/native-spans`, `sveltekit/base-path`    | Phase 3           |
+| RED cardinality, streaming/abort semantics (§6.4)             | `sveltekit/red-metrics-streaming`                  | Phase 3           |
+| Browser→relay→upstream, SSR link, pagehide flush (§10.5)      | `e2e/full-path` (3 browsers)                       | Phase 3           |
+| Bundle budget, no Node builtins (§3.3)                        | `package/bundle-gate`                              | Phase 2, every PR |
+| Node 22.15.0 floor, tarball contents, TS compat (§14)         | `package/clean-consumer`                           | Phase 4           |
+| README three-file setup verbatim (§10.2)                      | `e2e/readme-setup`                                 | Phase 4           |
 
 ### 12.4 Definition of done (every phase)
 
@@ -2184,12 +2182,12 @@ into reviewable commits; a separate review pass checks each batch before
 merge; merged worktrees and branches are cleaned up immediately. Local
 verification (§12.4) gates every push; CI green gates each phase.
 
-| Phase | Deliverable | Gate |
-|---|---|---|
-| **0 — Spike** | Decision record (§11.3), bundle budget, verified SvelteKit facts, spec amendments. No production code. | Exit criteria §11.2 all met. |
-| **1 — Core + Node** | Root core (redaction, sampling, types, universal `traced`), `/node` init/guard/logger, diagnostics, lifecycle, `/testing` harness, `examples/node`. | Unit + Node integration suites green; non-negotiable cases 1, 2 (server), 9, 11 (server) pass; traceability Phase 1 rows green. |
-| **2 — Browser + relay** (complete 2026-12-11) | `/browser` full signal set (§7) incl. consent machine, `/relay` handler (§8) with canonicalization, generic direct-endpoint mode (no credential providers in v1). | Browser integration suite green; relay cases 4–5, consent case 3, final-flush case 12 pass; bundle gate active. |
-| **3 — SvelteKit + sample** (complete 2026-12-11) | `/sveltekit`, `/sveltekit/client`, three-file wiring, `examples/sveltekit`, Playwright e2e. | E2E matrix green on Chromium/Firefox/WebKit; cases 6, 7, 8 pass. |
+| Phase                                                                                               | Deliverable                                                                                                                                                       | Gate                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **0 — Spike**                                                                                       | Decision record (§11.3), bundle budget, verified SvelteKit facts, spec amendments. No production code.                                                            | Exit criteria §11.2 all met.                                                                                                                                                                                                                                                                                                                     |
+| **1 — Core + Node**                                                                                 | Root core (redaction, sampling, types, universal `traced`), `/node` init/guard/logger, diagnostics, lifecycle, `/testing` harness, `examples/node`.               | Unit + Node integration suites green; non-negotiable cases 1, 2 (server), 9, 11 (server) pass; traceability Phase 1 rows green.                                                                                                                                                                                                                  |
+| **2 — Browser + relay** (complete 2026-12-11)                                                       | `/browser` full signal set (§7) incl. consent machine, `/relay` handler (§8) with canonicalization, generic direct-endpoint mode (no credential providers in v1). | Browser integration suite green; relay cases 4–5, consent case 3, final-flush case 12 pass; bundle gate active.                                                                                                                                                                                                                                  |
+| **3 — SvelteKit + sample** (complete 2026-12-11)                                                    | `/sveltekit`, `/sveltekit/client`, three-file wiring, `examples/sveltekit`, Playwright e2e.                                                                       | E2E matrix green on Chromium/Firefox/WebKit; cases 6, 7, 8 pass.                                                                                                                                                                                                                                                                                 |
 | **4 — Docs + release** (preparation complete 2026-12-12, D56; release pending maintainer bootstrap) | README (setup in first screen), configuration reference, privacy/defaults page, relay security page, migration/upgrade notes, changelog+tag release to npm (D55). | Docs examples compile/run in CI; package checks green; 0.1.0 published via trusted publishing (§14.2) and verified installable from npm in a clean sample. Preparation gate met (docs/gates/RELEASING merged, CI green); publish gate remains open until the maintainer runs the bootstrap + Trusted Publisher + tag sequence in `RELEASING.md`. |
 
 Phases 1 and 2 may overlap in parallel worktrees after Phase 0 (shared core
@@ -2273,13 +2271,13 @@ repo, docs, or issues.
 
 ### 14.4 Supported environments (v1 claims)
 
-| Environment | Claim |
-|---|---|
-| Node.js | `>=22.15.0` (SDK 3.x floor), CI-tested on floor + current LTS. |
-| Browsers | Current Chromium, Firefox, Safari/WebKit via Playwright. Older browsers: best-effort, no polyfills shipped; missing APIs (e.g. `sendBeacon`) degrade per §7.6. |
-| SvelteKit | Versions verified in Phase 0 (§10.7), `adapter-node` primary. |
-| Edge / Bun / Deno / Workers | **Not claimed.** Core/relay are fetch-standard by construction; support lands only with CI evidence. |
-| TypeScript | Consumer TS >= 5.0 for types; runtime has no TS requirement. |
+| Environment                 | Claim                                                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js                     | `>=22.15.0` (SDK 3.x floor), CI-tested on floor + current LTS.                                                                                                 |
+| Browsers                    | Current Chromium, Firefox, Safari/WebKit via Playwright. Older browsers: best-effort, no polyfills shipped; missing APIs (e.g. `sendBeacon`) degrade per §7.6. |
+| SvelteKit                   | Versions verified in Phase 0 (§10.7), `adapter-node` primary.                                                                                                  |
+| Edge / Bun / Deno / Workers | **Not claimed.** Core/relay are fetch-standard by construction; support lands only with CI evidence.                                                           |
+| TypeScript                  | Consumer TS >= 5.0 for types; runtime has no TS requirement.                                                                                                   |
 
 ---
 
@@ -2288,49 +2286,49 @@ repo, docs, or issues.
 All entries DECIDED unless marked VERIFY IN PHASE 0. Rationale is recorded
 so future changes argue with the reasoning, not with a bare conclusion.
 
-| # | Decision | Rationale |
-|---|---|---|
-| D1 | General JS library with a thin SvelteKit layer, not a Svelte-only library. | The valuable majority (config, redaction, sampling, export, relay) is framework-agnostic; family pattern is general core + thin framework layer. |
-| D2 | Full browser support in v1. | Product completeness for a standalone public library, decided explicitly after assessing that current internal use does not strictly require it. Browser-lite and server-only were considered and rejected by the maintainer. |
-| D3 | Remaining design decisions delegated to best judgment under the mission: simplicity in collecting observability. | §1 contract is the tiebreaker for every unspecified choice. |
-| D4 | Package name `@auricvex/spectro`, single package, subpath exports. | Scoped name is guaranteed-owned; one version for server+browser halves of the same app; split only on a real trigger. |
-| D5 | ESM-only. | Dual-package hazard would cause silent telemetry loss (§3.2). |
-| D6 | No auto-instrumentation by default; compose OTel SDK manually; no `sdk-node`/auto-instrumentations bundle. | Patching machinery and mega-bundles violate simplicity and safety defaults. |
-| D7 | `@opentelemetry/api` peer dependency; `@sveltejs/kit` optional peer; experimental browser packages pinned exactly. | One API instance; no forced framework dep; upstream churn contained. |
-| D8 | Browser event model (events for page life, spans for fetch/manual), no Zone.js. | Matches Browser SIG direction; page events have no natural span end. |
-| D9 | Sampling default 1.0 both sides; browser session-based; errors force-kept under rate cap. | Simplicity of collection; bounded volume via caps/dedupe/rate limits; one-line opt-down documented. |
-| D10 | User actions on by default, minimal (tag/role/type/label only). | Error context without surveillance; no text/values/IDs. |
-| D11 | Identity: per-tab session only; `setUser` opaque-ID-only. | Personal data unrepresentable in the API. |
-| D12 | Console capture and resource timing off by default. | Leak and volume traps; opt-in exists. |
-| D13 | Relay in v1, same-origin default intercepted by SvelteKit `handle`; fail-closed auth; anonymous only explicit. | Browser can never hold upstream credentials; three-file wiring preserved. |
-| D14 | Browser transport OTLP/JSON; relay validates, redacts, stamps, and re-encodes canonical JSON. | Beacon-compatible; stamping requires decode; original body never forwarded. |
-| D15 | SvelteKit native spans never duplicated; `handle` adds RED metrics + enrichment; fallback span only when native tracing off. | Respect first-party instrumentation; route-pattern cardinality. |
-| D16 | Browser↔server join via injected `traceparent` meta, link not parent. | Honest causality; CSP-friendly; no inline script. |
-| D17 | Explicit three-file wiring; no Vite plugin, no config file in v1. | No magic; plugin justified only by future source-map upload. |
-| D18 | Secrets only in server env; browser config has no credential fields. | Leak unrepresentable, not merely discouraged. |
-| D19 | No endpoint = console-only + explicit not-exported line; never localhost default. | Family invariant; development must not masquerade as production. |
-| D20 | Invalid config throws at init; after init telemetry never throws into the app; no silent loss (diagnostics). | Programmer errors loud early; runtime failures counted, never contagious. |
-| D21 | pnpm, TS strict, tsdown, Vitest, Playwright, ~~changesets~~ (superseded D55); npm trusted publishing + provenance; no long-lived `NPM_TOKEN`. | Modern, auditable toolchain; no long-lived publish credential. |
-| D22 | Node >=22.15; edge/Bun/Deno unverified and unclaimed in v1. | SDK 3.x floor; honest support claims (§1 rule 9). |
-| D23 | Relay accepts OTLP/JSON only; protobuf rejected `415`. No pass-through, no unsafe opt-in. | Validation/redaction/stamping require decoding; an undecoded path would void every relay guarantee (§8). |
-| D24 | Consent beats force-keep, always. Instrumentations install on grant, remove on revoke; pre-grant data is lost, never backfilled; `setUser` while disabled is dropped. | Pre-consent data must not exist; force-keep is a sampling concept, never a consent override (§7.4). |
-| D25 | Single SvelteKit config path: `init({ sveltekit: {...} })`. No handle factory in v1. | Two ways to configure the same thing is how options silently diverge (§10.3). |
-| D26 | Email addresses redacted by default everywhere; explicit `redactEmail: false` opt-out. | Log lines collect emails incidentally far more often than operationally (§6.6). |
-| D27 | Generic token/DPoP providers deferred to v0.2. | Simplicity budget spent on the relay path, which needs no client credential (§8.6). |
-| D28 | Relay is same-origin only in v1; Origin validation is the CSRF control; no relay CORS. | Cross-origin belongs to collector CORS in direct-endpoint mode (§8.4, §8.6). |
-| D29 | Relay abuse model is staged: pre-auth per-IP → origin → auth (2 s timeout) → post-auth per-subject → streaming caps → canonicalize. Client address only from a trusted host source; forwarded headers never trusted by default. | Cheap checks first; spoofable keys are not rate limits (§8.4). |
-| D30 | Lifecycle: identical re-init idempotent, differing identity config throws, init after shutdown throws; global-registry instance survives HMR/duplicate copies. | Silent divergence and double registration are silent data loss (§4.8). |
-| D31 | Final flush: one combined 56 KiB budget, exact byte accounting, errors-first priority, at-least-once delivery stated. | Beacon ceiling is shared; priorities decide what survives (§7.6). |
-| D32 | Unknown config keys warn, never throw; no `SPECTRO_*` env vars; upstream headers env-only even on the server. | Forward compatibility; one env namespace; secrets rule with no exceptions (§5). |
-| D33 | Repo `auricvex-labs/spectro-js`, MIT licence, source maps published, security disclosure via `SECURITY.md` + private vulnerability reporting. | Family consistency; debuggability; responsible disclosure path (§13–§14). |
-| D34 | Own browser instrumentations over `sdk-trace`+`sdk-logs`+`web-vitals` (pinned), not `@opentelemetry/browser-*`. Phase 0 evidence 2026-12-11: upstream (browser-sdk 0.11.0, browser-instrumentation 0.14.0) composes cleanly with api 1.10.0/SDK 3.1.2, zero peer conflicts, all signals arrived in Chromium — but bundle 35,476 B gzip vs hand-composed 22,746 B (+56%), defaults leak element IDs/coordinates/query keys, hash events emitted, localStorage session, consent-off still exports manual telemetry. Spectro needs scrubbing/consent/fingerprint/transport layers either way. Budget stays 50 KB gzip. | Size + privacy + control; experimental-API churn avoided. Revisit if upstream stabilizes with privacy-safe defaults. |
-| D35 | Processor-level redaction via in-place mutation in `onEnd`/`onEmit`, fail-closed; spectro owns batch queues both runtimes (no SDK batch processors); server export is OTLP/JSON. | Phase 0: late attrs/events/links/status/log bodies/escape-hatch all redacted on the wire; SDK batch cannot purge, report shutdown drops, or count queue-full without experimental self-obs. Exporter 0.302.0 serializes JSON, verified. |
-| D36 | Sampler wrapped in `createAlwaysRecordSampler`; force-keep checks parent sampled flags (no orphans); route force-keep works on native spans except sequenced-handle spans. | Phase 0: NOT_RECORD spans invisible to processors, error-log-on-sampled-out otherwise impossible; orphan export proven and prevented by parent check; `http.route` present at sampler time except sequenced spans. |
-| D37 | SvelteKit peer `^2.70.0 \|\| ^3.0.0`; config per major (Kit 3 vite.config `tracing:{server:true}`, Kit 2 svelte.config experimental flags); enrichment via `event.tracing.root`; handleError destructures both input shapes; `sveltekit.basePath` config strips base before relay matching; relay-prefix native spans dropped by sampler/processor. | Phase 0 sample app Kit 3.5.2/2.70.4, adapter-node, real Chromium; every §10.7 conditional passed, base-path assumption corrected. |
-| D38 | Spectro transport layer owns browser batching/flush; stock exporter config cannot meet §7.6 (no byte cap — 50×4 KB became one 214 KB POST; no sendBeacon; keepalive silently disabled >60 KB). | Phase 0 measured. Own queues share byte accounting with §7.6 final-flush budget. |
-| D39 | Init checks `setGlobal*Provider` boolean returns and installs a diag logger; duplicate API copies at same version are benign for reading but second provider registration is silently refused without diag. | Phase 0 duplicate-API probe. Silent refusal is silent data loss (§1). |
-| D40 | npm first publish cannot be OIDC (trusted publisher needs existing package). Bootstrap: manual placeholder `0.0.0` publish, configure trust allowing `npm publish`, OIDC 0.1.0 within 2-day validation window, then disallow tokens. | Phase 0 docs research (npm trusted-publishers docs + npm/cli#8544 corroboration). No token ever created. |
-| D41 | Biome 2.6.10 (pinned exactly) for lint + format + import organization, chosen Phase 1 Batch 0, 2026-12-11. Evidence: typescript-eslint 8.75.0 supports TypeScript `>=4.8.4 <6.1.0`, so ESLint+Prettier would force the library off current TypeScript 7.0.2; Biome is one pinned dev dependency vs four-plus plus config glue; format 5 ms / full check ~90 ms on the scaffold; recommended preset plus strict rules (noExplicitAny, noNonNullAssertion, useImportType, unused as errors) and type-aware `noFloatingPromises` as error. Trade-offs accepted: no `.svelte` support (library ships none; example app may carry own tooling) and a smaller type-checked rule set than typescript-eslint, covered by tsc strict. Single override: `noConsole` off in `scripts/` only (CLI check scripts). | One toolchain, current TypeScript, floating-promise safety for telemetry code, check cheap enough for every save and CI job. |
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Rationale                                                                                                                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | General JS library with a thin SvelteKit layer, not a Svelte-only library.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | The valuable majority (config, redaction, sampling, export, relay) is framework-agnostic; family pattern is general core + thin framework layer.                                                                                        |
+| D2  | Full browser support in v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Product completeness for a standalone public library, decided explicitly after assessing that current internal use does not strictly require it. Browser-lite and server-only were considered and rejected by the maintainer.           |
+| D3  | Remaining design decisions delegated to best judgment under the mission: simplicity in collecting observability.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | §1 contract is the tiebreaker for every unspecified choice.                                                                                                                                                                             |
+| D4  | Package name `@auricvex/spectro`, single package, subpath exports.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Scoped name is guaranteed-owned; one version for server+browser halves of the same app; split only on a real trigger.                                                                                                                   |
+| D5  | ESM-only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Dual-package hazard would cause silent telemetry loss (§3.2).                                                                                                                                                                           |
+| D6  | No auto-instrumentation by default; compose OTel SDK manually; no `sdk-node`/auto-instrumentations bundle.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Patching machinery and mega-bundles violate simplicity and safety defaults.                                                                                                                                                             |
+| D7  | `@opentelemetry/api` peer dependency; `@sveltejs/kit` optional peer; experimental browser packages pinned exactly.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | One API instance; no forced framework dep; upstream churn contained.                                                                                                                                                                    |
+| D8  | Browser event model (events for page life, spans for fetch/manual), no Zone.js.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Matches Browser SIG direction; page events have no natural span end.                                                                                                                                                                    |
+| D9  | Sampling default 1.0 both sides; browser session-based; errors force-kept under rate cap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Simplicity of collection; bounded volume via caps/dedupe/rate limits; one-line opt-down documented.                                                                                                                                     |
+| D10 | User actions on by default, minimal (tag/role/type/label only).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Error context without surveillance; no text/values/IDs.                                                                                                                                                                                 |
+| D11 | Identity: per-tab session only; `setUser` opaque-ID-only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Personal data unrepresentable in the API.                                                                                                                                                                                               |
+| D12 | Console capture and resource timing off by default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Leak and volume traps; opt-in exists.                                                                                                                                                                                                   |
+| D13 | Relay in v1, same-origin default intercepted by SvelteKit `handle`; fail-closed auth; anonymous only explicit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Browser can never hold upstream credentials; three-file wiring preserved.                                                                                                                                                               |
+| D14 | Browser transport OTLP/JSON; relay validates, redacts, stamps, and re-encodes canonical JSON.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Beacon-compatible; stamping requires decode; original body never forwarded.                                                                                                                                                             |
+| D15 | SvelteKit native spans never duplicated; `handle` adds RED metrics + enrichment; fallback span only when native tracing off.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Respect first-party instrumentation; route-pattern cardinality.                                                                                                                                                                         |
+| D16 | Browser↔server join via injected `traceparent` meta, link not parent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Honest causality; CSP-friendly; no inline script.                                                                                                                                                                                       |
+| D17 | Explicit three-file wiring; no Vite plugin, no config file in v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | No magic; plugin justified only by future source-map upload.                                                                                                                                                                            |
+| D18 | Secrets only in server env; browser config has no credential fields.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Leak unrepresentable, not merely discouraged.                                                                                                                                                                                           |
+| D19 | No endpoint = console-only + explicit not-exported line; never localhost default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Family invariant; development must not masquerade as production.                                                                                                                                                                        |
+| D20 | Invalid config throws at init; after init telemetry never throws into the app; no silent loss (diagnostics).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Programmer errors loud early; runtime failures counted, never contagious.                                                                                                                                                               |
+| D21 | pnpm, TS strict, tsdown, Vitest, Playwright, ~~changesets~~ (superseded D55); npm trusted publishing + provenance; no long-lived `NPM_TOKEN`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Modern, auditable toolchain; no long-lived publish credential.                                                                                                                                                                          |
+| D22 | Node >=22.15; edge/Bun/Deno unverified and unclaimed in v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | SDK 3.x floor; honest support claims (§1 rule 9).                                                                                                                                                                                       |
+| D23 | Relay accepts OTLP/JSON only; protobuf rejected `415`. No pass-through, no unsafe opt-in.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Validation/redaction/stamping require decoding; an undecoded path would void every relay guarantee (§8).                                                                                                                                |
+| D24 | Consent beats force-keep, always. Instrumentations install on grant, remove on revoke; pre-grant data is lost, never backfilled; `setUser` while disabled is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Pre-consent data must not exist; force-keep is a sampling concept, never a consent override (§7.4).                                                                                                                                     |
+| D25 | Single SvelteKit config path: `init({ sveltekit: {...} })`. No handle factory in v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Two ways to configure the same thing is how options silently diverge (§10.3).                                                                                                                                                           |
+| D26 | Email addresses redacted by default everywhere; explicit `redactEmail: false` opt-out.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Log lines collect emails incidentally far more often than operationally (§6.6).                                                                                                                                                         |
+| D27 | Generic token/DPoP providers deferred to v0.2.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Simplicity budget spent on the relay path, which needs no client credential (§8.6).                                                                                                                                                     |
+| D28 | Relay is same-origin only in v1; Origin validation is the CSRF control; no relay CORS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Cross-origin belongs to collector CORS in direct-endpoint mode (§8.4, §8.6).                                                                                                                                                            |
+| D29 | Relay abuse model is staged: pre-auth per-IP → origin → auth (2 s timeout) → post-auth per-subject → streaming caps → canonicalize. Client address only from a trusted host source; forwarded headers never trusted by default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Cheap checks first; spoofable keys are not rate limits (§8.4).                                                                                                                                                                          |
+| D30 | Lifecycle: identical re-init idempotent, differing identity config throws, init after shutdown throws; global-registry instance survives HMR/duplicate copies.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Silent divergence and double registration are silent data loss (§4.8).                                                                                                                                                                  |
+| D31 | Final flush: one combined 56 KiB budget, exact byte accounting, errors-first priority, at-least-once delivery stated.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Beacon ceiling is shared; priorities decide what survives (§7.6).                                                                                                                                                                       |
+| D32 | Unknown config keys warn, never throw; no `SPECTRO_*` env vars; upstream headers env-only even on the server.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Forward compatibility; one env namespace; secrets rule with no exceptions (§5).                                                                                                                                                         |
+| D33 | Repo `auricvex-labs/spectro-js`, MIT licence, source maps published, security disclosure via `SECURITY.md` + private vulnerability reporting.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Family consistency; debuggability; responsible disclosure path (§13–§14).                                                                                                                                                               |
+| D34 | Own browser instrumentations over `sdk-trace`+`sdk-logs`+`web-vitals` (pinned), not `@opentelemetry/browser-*`. Phase 0 evidence 2026-12-11: upstream (browser-sdk 0.11.0, browser-instrumentation 0.14.0) composes cleanly with api 1.10.0/SDK 3.1.2, zero peer conflicts, all signals arrived in Chromium — but bundle 35,476 B gzip vs hand-composed 22,746 B (+56%), defaults leak element IDs/coordinates/query keys, hash events emitted, localStorage session, consent-off still exports manual telemetry. Spectro needs scrubbing/consent/fingerprint/transport layers either way. Budget stays 50 KB gzip.                                                                                                                                                                                   | Size + privacy + control; experimental-API churn avoided. Revisit if upstream stabilizes with privacy-safe defaults.                                                                                                                    |
+| D35 | Processor-level redaction via in-place mutation in `onEnd`/`onEmit`, fail-closed; spectro owns batch queues both runtimes (no SDK batch processors); server export is OTLP/JSON.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Phase 0: late attrs/events/links/status/log bodies/escape-hatch all redacted on the wire; SDK batch cannot purge, report shutdown drops, or count queue-full without experimental self-obs. Exporter 0.302.0 serializes JSON, verified. |
+| D36 | Sampler wrapped in `createAlwaysRecordSampler`; force-keep checks parent sampled flags (no orphans); route force-keep works on native spans except sequenced-handle spans.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Phase 0: NOT_RECORD spans invisible to processors, error-log-on-sampled-out otherwise impossible; orphan export proven and prevented by parent check; `http.route` present at sampler time except sequenced spans.                      |
+| D37 | SvelteKit peer `^2.70.0 \|\| ^3.0.0`; config per major (Kit 3 vite.config `tracing:{server:true}`, Kit 2 svelte.config experimental flags); enrichment via `event.tracing.root`; handleError destructures both input shapes; `sveltekit.basePath` config strips base before relay matching; relay-prefix native spans dropped by sampler/processor.                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Phase 0 sample app Kit 3.5.2/2.70.4, adapter-node, real Chromium; every §10.7 conditional passed, base-path assumption corrected.                                                                                                       |
+| D38 | Spectro transport layer owns browser batching/flush; stock exporter config cannot meet §7.6 (no byte cap — 50×4 KB became one 214 KB POST; no sendBeacon; keepalive silently disabled >60 KB).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Phase 0 measured. Own queues share byte accounting with §7.6 final-flush budget.                                                                                                                                                        |
+| D39 | Init checks `setGlobal*Provider` boolean returns and installs a diag logger; duplicate API copies at same version are benign for reading but second provider registration is silently refused without diag.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Phase 0 duplicate-API probe. Silent refusal is silent data loss (§1).                                                                                                                                                                   |
+| D40 | npm first publish cannot be OIDC (trusted publisher needs existing package). Bootstrap: manual placeholder `0.0.0` publish, configure trust allowing `npm publish`, OIDC 0.1.0 within 2-day validation window, then disallow tokens.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Phase 0 docs research (npm trusted-publishers docs + npm/cli#8544 corroboration). No token ever created.                                                                                                                                |
+| D41 | Biome 2.6.10 (pinned exactly) for lint + format + import organization, chosen Phase 1 Batch 0, 2026-12-11. Evidence: typescript-eslint 8.75.0 supports TypeScript `>=4.8.4 <6.1.0`, so ESLint+Prettier would force the library off current TypeScript 7.0.2; Biome is one pinned dev dependency vs four-plus plus config glue; format 5 ms / full check ~90 ms on the scaffold; recommended preset plus strict rules (noExplicitAny, noNonNullAssertion, useImportType, unused as errors) and type-aware `noFloatingPromises` as error. Trade-offs accepted: no `.svelte` support (library ships none; example app may carry own tooling) and a smaller type-checked rule set than typescript-eslint, covered by tsc strict. Single override: `noConsole` off in `scripts/` only (CLI check scripts). | One toolchain, current TypeScript, floating-promise safety for telemetry code, check cheap enough for every save and CI job.                                                                                                            |
 
 | D42 | Dedicated `logRecordsSampledOut` diagnostics counter for log records/events dropped by a sampled-out browser session (force-kept errors excluded). | `exportDropped` must stay a pure export-failure signal; sampling is a configured decision, not a failure. No silent loss: the drop is counted, in its own counter (§4.6, §7.3). |
 | D43 | Relay-mode client markers: fetch flushes carry `x-spectro-client: 1`, `sendBeacon` flushes carry `?spectro-beacon=1`; direct-endpoint mode sends neither marker. | A beacon cannot set headers and is otherwise indistinguishable from a cross-site form post; the marker lets the relay apply the header exemption only to beacons. Direct mode stays plain OTLP/JSON so collector CORS needs only `content-type` (§7.6, §8.4, §8.6). Markers are identification, never the CSRF control — Origin validation is. |
@@ -2356,17 +2354,17 @@ so future changes argue with the reasoning, not with a bare conclusion.
 Only real risks, each with a resolution path. Anything resolved moves to
 §15 with its evidence.
 
-| Risk | Impact | Resolution path |
-|---|---|---|
-| ~~Browser packages don't compose with SDK 3.x~~ — resolved Phase 0: they compose; own instrumentations chosen anyway (D34). | — | Closed 2026-12-11. |
-| Browser bundle too large for the simplicity/adoption story. | Users reject the browser entry; budget gate blocks release. | Phase 0 measured 22.7 KB gzip hand-composed vs 50 KB budget; re-measure at Phase 3 gate with full spectro layer. Budget raised only by explicit decision with numbers. |
-| SvelteKit native tracing APIs/config shift across versions. | Integration breakage, duplicated or missing spans. | Verify in Phase 0, pin peer range to tested versions, e2e sample app in CI catches drift on upgrade. |
-| Relay abuse on anonymous public deployments (telemetry spam, cost). | Upstream quota/cost burn. | Fail-closed default, explicit anonymous opt-in, staged limits + canonicalization caps (§8.4–§8.5), same-origin only, docs state the trade-off plainly. Per-instance limiter limitation documented. |
-| Privacy regression via a future instrumentation or attribute. | Trust-destroying leak. | Privacy defaults are semver-stable (§14.3); non-negotiable tests (§12.2); redaction-before-queue on both sides; relay re-redacts. |
-| OTel semantic-convention renames (HTTP/browser attributes still evolving). | Dashboard/query churn for users. | Follow semconv, treat wire names as API (§9), changelog every rename, dual-emit during transitions if needed. |
-| Error force-keep in sampled-out sessions surprises privacy reviewers. | Perceived consent/sampling violation. | Documented prominently; consent beats force-keep always (D24, §7.4) — force-keep applies to sampling, never to consent. |
-| `sendBeacon` + auth cookies on final flush (SameSite, partitioned cookies). | Final-flush 401s on some deployments. | E2E test with cookie-auth relay; document SameSite requirements; fetch-keepalive fallback path tested. |
-| Duplicate-init / HMR double-registration in development. | Double telemetry in dev, confusion. | Idempotent init (§4), tested; dev warning names the cause. |
+| Risk                                                                                                                        | Impact                                                      | Resolution path                                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~Browser packages don't compose with SDK 3.x~~ — resolved Phase 0: they compose; own instrumentations chosen anyway (D34). | —                                                           | Closed 2026-12-11.                                                                                                                                                                                 |
+| Browser bundle too large for the simplicity/adoption story.                                                                 | Users reject the browser entry; budget gate blocks release. | Phase 0 measured 22.7 KB gzip hand-composed vs 50 KB budget; re-measure at Phase 3 gate with full spectro layer. Budget raised only by explicit decision with numbers.                             |
+| SvelteKit native tracing APIs/config shift across versions.                                                                 | Integration breakage, duplicated or missing spans.          | Verify in Phase 0, pin peer range to tested versions, e2e sample app in CI catches drift on upgrade.                                                                                               |
+| Relay abuse on anonymous public deployments (telemetry spam, cost).                                                         | Upstream quota/cost burn.                                   | Fail-closed default, explicit anonymous opt-in, staged limits + canonicalization caps (§8.4–§8.5), same-origin only, docs state the trade-off plainly. Per-instance limiter limitation documented. |
+| Privacy regression via a future instrumentation or attribute.                                                               | Trust-destroying leak.                                      | Privacy defaults are semver-stable (§14.3); non-negotiable tests (§12.2); redaction-before-queue on both sides; relay re-redacts.                                                                  |
+| OTel semantic-convention renames (HTTP/browser attributes still evolving).                                                  | Dashboard/query churn for users.                            | Follow semconv, treat wire names as API (§9), changelog every rename, dual-emit during transitions if needed.                                                                                      |
+| Error force-keep in sampled-out sessions surprises privacy reviewers.                                                       | Perceived consent/sampling violation.                       | Documented prominently; consent beats force-keep always (D24, §7.4) — force-keep applies to sampling, never to consent.                                                                            |
+| `sendBeacon` + auth cookies on final flush (SameSite, partitioned cookies).                                                 | Final-flush 401s on some deployments.                       | E2E test with cookie-auth relay; document SameSite requirements; fetch-keepalive fallback path tested.                                                                                             |
+| Duplicate-init / HMR double-registration in development.                                                                    | Double telemetry in dev, confusion.                         | Idempotent init (§4), tested; dev warning names the cause.                                                                                                                                         |
 
 Open questions deliberately deferred past v1 (not blockers): source-map
 upload design, XHR instrumentation, browser metrics signal, offline

@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Nothing yet. Entries for the next release go here.
 
+## [0.1.1] - 2026-12-14
+
+### Changed
+
+- Repository transferred to the `auricvex-labs` GitHub organization;
+  package metadata, documentation, and issue-template URLs updated to
+  the new location. No API or behavior changes.
+
+### Fixed
+
+- Docs drift gate no longer typechecks declaration sketches in spec
+  documents, which had broken CI on `main`.
+
 ## [0.1.0] - 2026-12-12
 
 First release.
