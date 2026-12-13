@@ -379,6 +379,6 @@ export function decideInit(nextIdentity: ConfigIdentity): InitDecision {
 export function notYetImplemented(feature: string, phase: string): Error {
   return new Error(
     `${feature} is not yet implemented (${phase} in progress). ` +
-      'spectro is pre-release; see https://github.com/auricvex/spectro-js for status.',
+      'spectro is pre-release; see https://github.com/auricvex-labs/spectro-js for status.',
   );
 }

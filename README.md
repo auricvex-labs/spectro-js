@@ -2,9 +2,9 @@
 
 [![npm version](https://img.shields.io/npm/v/@auricvex/spectro)](https://www.npmjs.com/package/@auricvex/spectro)
 [![npm downloads](https://img.shields.io/npm/dm/@auricvex/spectro)](https://www.npmjs.com/package/@auricvex/spectro)
-[![CI](https://github.com/auricvex/spectro-js/actions/workflows/ci.yml/badge.svg)](https://github.com/auricvex/spectro-js/actions/workflows/ci.yml)
-[![E2E](https://github.com/auricvex/spectro-js/actions/workflows/e2e.yml/badge.svg)](https://github.com/auricvex/spectro-js/actions/workflows/e2e.yml)
-[![Audit](https://github.com/auricvex/spectro-js/actions/workflows/audit.yml/badge.svg)](https://github.com/auricvex/spectro-js/actions/workflows/audit.yml)
+[![CI](https://github.com/auricvex-labs/spectro-js/actions/workflows/ci.yml/badge.svg)](https://github.com/auricvex-labs/spectro-js/actions/workflows/ci.yml)
+[![E2E](https://github.com/auricvex-labs/spectro-js/actions/workflows/e2e.yml/badge.svg)](https://github.com/auricvex-labs/spectro-js/actions/workflows/e2e.yml)
+[![Audit](https://github.com/auricvex-labs/spectro-js/actions/workflows/audit.yml/badge.svg)](https://github.com/auricvex-labs/spectro-js/actions/workflows/audit.yml)
 [![License: MIT](https://img.shields.io/npm/l/@auricvex/spectro)](LICENSE)
 [![Node](https://img.shields.io/node/v/@auricvex/spectro)](package.json)
 

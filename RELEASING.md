@@ -60,7 +60,7 @@ The only place the bootstrap token may exist is the temporary
        bypass-2FA enabled (the workflow cannot answer a 2FA prompt).
        This token exists for exactly one publish.
 2. [ ] **Manual — add the temporary secret.** In the GitHub
-       repository `auricvex/spectro-js`, add a repository secret
+       repository `auricvex-labs/spectro-js`, add a repository secret
        named exactly `NPM_BOOTSTRAP_TOKEN` containing that token.
        Repository secret, not an environment secret, and never a
        workflow input.

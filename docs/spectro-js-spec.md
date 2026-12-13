@@ -250,7 +250,7 @@ Rules:
   `"publishConfig": { "access": "public", "provenance": true }`, and an
   `exports` map with exactly the subpaths above, each with `types` first
   then `default` conditions. No deep imports into `dist/` are supported.
-  Repository: `auricvex/spectro-js` (§14).
+  Repository: `auricvex-labs/spectro-js` (§14).
 - The browser entry must not transitively import any Node builtin or
   server-only OTel package. This is enforced by the bundle gate (§3.3),
   not by convention.
@@ -2196,7 +2196,7 @@ Phases 1 and 2 may overlap in parallel worktrees after Phase 0 (shared core
 lands first). Phase 3 depends on both. No phase starts on unverified
 assumptions from a previous phase; gate failures stop the line.
 
-Repository: **`auricvex/spectro-js`**, public, MIT licence (matching the
+Repository: **`auricvex-labs/spectro-js`**, public, MIT licence (matching the
 family). GitHub security features on from day one: Dependabot alerts +
 security updates, secret scanning + push protection, CodeQL, and private
 vulnerability reporting with a `SECURITY.md` disclosure policy. Commits
@@ -2322,7 +2322,7 @@ so future changes argue with the reasoning, not with a bare conclusion.
 | D30 | Lifecycle: identical re-init idempotent, differing identity config throws, init after shutdown throws; global-registry instance survives HMR/duplicate copies. | Silent divergence and double registration are silent data loss (§4.8). |
 | D31 | Final flush: one combined 56 KiB budget, exact byte accounting, errors-first priority, at-least-once delivery stated. | Beacon ceiling is shared; priorities decide what survives (§7.6). |
 | D32 | Unknown config keys warn, never throw; no `SPECTRO_*` env vars; upstream headers env-only even on the server. | Forward compatibility; one env namespace; secrets rule with no exceptions (§5). |
-| D33 | Repo `auricvex/spectro-js`, MIT licence, source maps published, security disclosure via `SECURITY.md` + private vulnerability reporting. | Family consistency; debuggability; responsible disclosure path (§13–§14). |
+| D33 | Repo `auricvex-labs/spectro-js`, MIT licence, source maps published, security disclosure via `SECURITY.md` + private vulnerability reporting. | Family consistency; debuggability; responsible disclosure path (§13–§14). |
 | D34 | Own browser instrumentations over `sdk-trace`+`sdk-logs`+`web-vitals` (pinned), not `@opentelemetry/browser-*`. Phase 0 evidence 2026-12-11: upstream (browser-sdk 0.11.0, browser-instrumentation 0.14.0) composes cleanly with api 1.10.0/SDK 3.1.2, zero peer conflicts, all signals arrived in Chromium — but bundle 35,476 B gzip vs hand-composed 22,746 B (+56%), defaults leak element IDs/coordinates/query keys, hash events emitted, localStorage session, consent-off still exports manual telemetry. Spectro needs scrubbing/consent/fingerprint/transport layers either way. Budget stays 50 KB gzip. | Size + privacy + control; experimental-API churn avoided. Revisit if upstream stabilizes with privacy-safe defaults. |
 | D35 | Processor-level redaction via in-place mutation in `onEnd`/`onEmit`, fail-closed; spectro owns batch queues both runtimes (no SDK batch processors); server export is OTLP/JSON. | Phase 0: late attrs/events/links/status/log bodies/escape-hatch all redacted on the wire; SDK batch cannot purge, report shutdown drops, or count queue-full without experimental self-obs. Exporter 0.302.0 serializes JSON, verified. |
 | D36 | Sampler wrapped in `createAlwaysRecordSampler`; force-keep checks parent sampled flags (no orphans); route force-keep works on native spans except sequenced-handle spans. | Phase 0: NOT_RECORD spans invisible to processors, error-log-on-sampled-out otherwise impossible; orphan export proven and prevented by parent check; `http.route` present at sampler time except sequenced spans. |

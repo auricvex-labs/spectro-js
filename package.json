@@ -11,15 +11,15 @@
     "otlp",
     "sveltekit"
   ],
-  "homepage": "https://github.com/auricvex/spectro-js#readme",
+  "homepage": "https://github.com/auricvex-labs/spectro-js#readme",
   "bugs": {
-    "url": "https://github.com/auricvex/spectro-js/issues"
+    "url": "https://github.com/auricvex-labs/spectro-js/issues"
   },
   "license": "MIT",
   "author": "Ade M Ramdani <auricvex@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/auricvex/spectro-js.git"
+    "url": "git+https://github.com/auricvex-labs/spectro-js.git"
   },
   "type": "module",
   "sideEffects": false,

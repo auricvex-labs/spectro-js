@@ -26,12 +26,12 @@ for (const keyword of ['opentelemetry', 'observability', 'otlp', 'sveltekit']) {
     failures.push(`keywords: missing ${JSON.stringify(keyword)}`);
   }
 }
-expect('homepage', pkg.homepage, 'https://github.com/auricvex/spectro-js#readme');
+expect('homepage', pkg.homepage, 'https://github.com/auricvex-labs/spectro-js#readme');
 expect('repository', pkg.repository, {
   type: 'git',
-  url: 'git+https://github.com/auricvex/spectro-js.git',
+  url: 'git+https://github.com/auricvex-labs/spectro-js.git',
 });
-expect('bugs', pkg.bugs, { url: 'https://github.com/auricvex/spectro-js/issues' });
+expect('bugs', pkg.bugs, { url: 'https://github.com/auricvex-labs/spectro-js/issues' });
 expect('license', pkg.license, 'MIT');
 if (!existsSync(resolve(root, 'LICENSE'))) {
   failures.push('LICENSE file missing');

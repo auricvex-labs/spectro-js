@@ -5,7 +5,7 @@
 Please report security vulnerabilities **privately** through GitHub's
 private vulnerability reporting for this repository:
 
-<https://github.com/auricvex/spectro-js/security/advisories/new>
+<https://github.com/auricvex-labs/spectro-js/security/advisories/new>
 
 Do not open a public issue, pull request, or discussion for a
 security report, and do not include real credentials, tokens, or
